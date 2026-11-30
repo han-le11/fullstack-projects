@@ -7,7 +7,7 @@ function App() {
   const [countries, setCountries] = useState([])
   const [search, setSearch] = useState('')  // for search filter bar
 
-  // Fetch all countries once when the app starts
+  // Fetch all countries once when the index starts
   useEffect(() => {
     countryService
         .getAll()
