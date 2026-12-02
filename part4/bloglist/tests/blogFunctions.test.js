@@ -66,15 +66,42 @@ const dummyBlogList = [
     }
 ]
 
+describe('most blogs', () => {
+    test('when list has no blogs, equals empty list', () => {
+        const result= listHelper.mostBlogs(listWithZeroBlog)
+        assert.deepStrictEqual(result, {})
+    })
+
+    test('when list has only one blog, equals that author', () => {
+        const result= listHelper.mostBlogs(listWithOneBlog)
+        const { author } = listWithOneBlog[0]
+        assert.deepStrictEqual(result, { author, blogs: 1 })
+    })
+
+    test('when list has many blogs, equals the author with the most blogs', () => {
+        const result= listHelper.mostBlogs(dummyBlogList)
+        assert.deepStrictEqual(result, { author: 'Robert C. Martin', blogs: 3 })
+    })
+})
+
 describe('favorite blog', () => {
-    test('return empty if there is no blogs', () => {
+    test('when list has no blogs, equals empty list', () => {
         const result= listHelper.favoriteBlog(listWithZeroBlog)
         assert.deepStrictEqual(result, [])
+    })
+
+    test('when list has only one blog, equals that blog', () => {
+        const result= listHelper.favoriteBlog(listWithOneBlog)
+        assert.deepStrictEqual(result, listWithOneBlog[0])
+    })
+
+    test('when list has many blogs, equals the blog with the highest likes', () => {
+        const result= listHelper.favoriteBlog(dummyBlogList)
+        assert.deepStrictEqual(result, dummyBlogList[2])
     })
 });
 
 describe('total likes', () => {
-
     test('of empty list is zero', () => {
         const result= listHelper.totalLikes(listWithZeroBlog)
         assert.strictEqual(result, 0)
