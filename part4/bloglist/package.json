@@ -3,14 +3,15 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js",
-    "test": "node --test",
+    "start": "cross-env NODE_ENV=production node index.js",
+    "dev": "cross-env NODE_ENV=development node --watch index.js",
+    "test": "cross-env  NODE_ENV=test node --test",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "lodash": "^4.18.1",
@@ -28,6 +29,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
     "nodemon": "^3.1.14",
+    "supertest": "^7.3.2",
     "vite": "^8.4.0"
   }
 }

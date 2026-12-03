@@ -21,7 +21,7 @@ mongoose
 app.use(express.json())
 app.use(middleware.requestLogger)
 
-app.use('/api/blogs', blogsRouter)
+app.use('/api/blogs', blogsRouter)  // use the blogsRouter for handling HTTP requests to /api/blogs
 
 app.use(middleware.unknownEndpoint)
 app.use(middleware.errorHandler)

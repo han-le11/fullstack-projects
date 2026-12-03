@@ -1,5 +1,6 @@
 const logger = require('./logger')
 
+// Middleware function to log details of incoming HTTP requests
 const requestLogger = (request, response, next) => {
   logger.info('Method:', request.method)
   logger.info('Path:  ', request.path)
@@ -8,10 +9,12 @@ const requestLogger = (request, response, next) => {
   next()
 }
 
+// Middleware function to handle unknown endpoints (404 errors)
 const unknownEndpoint = (request, response) => {
   response.status(404).send({ error: 'unknown endpoint' })
 }
 
+// Middleware function to handle errors that occur during request processing
 const errorHandler = (error, request, response, next) => {
   logger.error(error.message)
 
