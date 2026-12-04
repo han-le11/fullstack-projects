@@ -76,7 +76,7 @@ describe('addition of a new blog post', () => {
     }
   })
 
-  test('if likes property is missing from the request, it defaults to 0', async () => {
+  test('if property likes is missing from the request, it defaults to 0', async () => {
     const newBlogWithoutLikes = {
       title: 'Blog Without Likes',
       author: 'Author Without Likes',
@@ -87,17 +87,32 @@ describe('addition of a new blog post', () => {
       .send(newBlogWithoutLikes)
 
     assert.strictEqual(response.body.likes, 0, `Expected likes to default to 0, but got ${response.body.likes}`)
-  })
+  })  
 
-  test('if title and url properties are missing from the request, respond with status code 400', async () => {
-    const newBlogWithoutTitleAndUrl = {
+  test('if title is missing from the request, respond with status code 400', async () => {
+    const newBlogWithoutTitle = {
       author: 'Author test',
+      title: '',
+      url: 'https://blog-without-title.com',
     }
     const response = await api
       .post('/api/blogs')
-      .send(newBlogWithoutTitleAndUrl)
+      .send(newBlogWithoutTitle)
       .expect(400)
   })
+
+  test('if url is missing from the request, respond with status code 400', async () => {
+    const newBlogWithoutUrl = {
+      title: 'Blog Without URL',
+      author: 'Author Without URL',
+      url: ''
+    }
+    const response = await api
+      .post('/api/blogs')
+      .send(newBlogWithoutUrl)
+      .expect(400)
+  })
+
 })
 
 describe('deletion of a blog post', () => {

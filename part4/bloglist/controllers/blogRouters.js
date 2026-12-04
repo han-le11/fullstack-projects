@@ -6,7 +6,7 @@ blogsRouter.get('/', async(request, response) => {
   response.json(blogs)
 })
 
-blogsRouter.post('/', (request, response, next) => {
+blogsRouter.post('/', async(request, response) => {
   const blog = new Blog(request.body)
 
   // Validate that the required fields (title and url) are present in the request body
@@ -14,12 +14,8 @@ blogsRouter.post('/', (request, response, next) => {
     return response.status(400).json({ error: 'title and url are required' })
   }
 
-  blog
-    .save()
-    .then((savedBlog) => {
-      response.status(201).json(savedBlog)
-    })
-    .catch((error) => next(error))
+  const savedBlog = await blog.save()
+  response.status(201).json(savedBlog)
 })
 
 blogsRouter.delete('/:id', async(request, response) => {
