@@ -1,15 +1,9 @@
 const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
 
-blogsRouter.get('/', (request, response, next) => { 
-  Blog.find({})  // Fetch all blog posts in Mongoose document format from the DB
-    .then((blogs) => {
-      response.json(blogs)
-      // console.log('Fetched blogs:', blogs)  // Log the fetched blogs for debugging
-    })
-    .catch((error) => next(error))
-
-  
+blogsRouter.get('/', async(request, response) => { 
+  const blogs = await Blog.find({})
+  response.json(blogs)
 })
 
 blogsRouter.post('/', (request, response, next) => {
