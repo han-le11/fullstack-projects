@@ -24,9 +24,11 @@ blogsRouter.delete('/:id', async(request, response) => {
 })
 
 blogsRouter.put('/:id', async (request, response) => {
-  const { title, author, url, likes } = request.body
-  await Blog.findByIdAndUpdate(request.params.id, { title, author, url, likes }, { new: true })
-  response.status(200).end()
+  const updatedBlog = await Blog.findByIdAndUpdate(request.params.id, request.body, { eturnDocument: 'after', runValidators: true })
+  if (!updatedBlog) {
+    return response.status(404).json({ error: 'Blog post not found' })
+  }
+  response.json(updatedBlog)
 })
 
 module.exports = blogsRouter

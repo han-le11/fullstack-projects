@@ -92,10 +92,9 @@ describe('addition of a new blog post', () => {
   test('if title is missing from the request, respond with status code 400', async () => {
     const newBlogWithoutTitle = {
       author: 'Author test',
-      title: '',
       url: 'https://blog-without-title.com',
     }
-    const response = await api
+    await api
       .post('/api/blogs')
       .send(newBlogWithoutTitle)
       .expect(400)
@@ -105,9 +104,8 @@ describe('addition of a new blog post', () => {
     const newBlogWithoutUrl = {
       title: 'Blog Without URL',
       author: 'Author Without URL',
-      url: ''
     }
-    const response = await api
+    await api
       .post('/api/blogs')
       .send(newBlogWithoutUrl)
       .expect(400)

@@ -1,7 +1,7 @@
 // Load the full build.
 const _ = require('lodash')
 
-const dummy = (blogs) => {
+const dummy = () => {
   return 1
 }
 
