@@ -4,6 +4,7 @@ const config = require('./utils/config')
 const logger = require('./utils/logger')
 const middleware = require('./utils/middleware')
 const blogsRouter = require('./controllers/blogRouters')
+const usersRouter = require('./controllers/userRouters')
 
 const app = express()
 
@@ -21,8 +22,8 @@ mongoose
 app.use(express.json())
 app.use(middleware.requestLogger)
 
-app.use('/api/blogs', blogsRouter)  // use the blogsRouter for handling HTTP requests to /api/blogs
-
+app.use('/api/blogs', blogsRouter)  // handle HTTP requests to /api/blogs
+app.use('/api/users', usersRouter)  // handle HTTP requests to /api/users
 app.use(middleware.unknownEndpoint)
 app.use(middleware.errorHandler)
 
