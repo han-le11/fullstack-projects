@@ -1,9 +1,19 @@
+// models/user.js
 const mongoose = require('mongoose')
 
 const userSchema = new mongoose.Schema({
-  username: String,
+  username: { 
+    type: String, 
+    required: true, 
+    minLength: [3, 'username must be at least 3 characters long'], 
+    unique: true 
+  },
   name: String,
-  passwordHash: String,
+  passwordHash: { 
+    type: String, 
+    required: true,
+    minLength: [3, 'Password must be at least 3 characters long']
+  },
   blogs: [
     {
       type: mongoose.Schema.Types.ObjectId,
