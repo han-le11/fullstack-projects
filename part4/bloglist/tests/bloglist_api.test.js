@@ -1,9 +1,11 @@
 const assert = require('node:assert')
+const bcrypt = require('bcrypt')
 const { test, after, beforeEach, describe } = require('node:test')
 const mongoose = require('mongoose')
 const supertest = require('supertest')
 const app = require('../app')
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 const api = supertest(app)
 
@@ -12,10 +14,17 @@ const initialBlogs = [
   { title: 'Canonical string reduction', author: 'Edsger W. Dijkstra', url: 'http://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD808.html', likes: 12 },
 ]
 
-// Clear the database and insert 2 initial blog posts before each test
+// Clear the database and insert user and 2 initial blog posts before each test
 beforeEach(async () => {
   await Blog.deleteMany({})
-  console.log('cleared')
+  await User.deleteMany({})
+  const passwordHash = await bcrypt.hash('sekret', 10)
+  const user = new User({
+    username: 'testuser',
+    name: 'Test User',
+    passwordHash
+  })
+  await user.save()
   await Blog.insertMany(initialBlogs)
 }) 
 
