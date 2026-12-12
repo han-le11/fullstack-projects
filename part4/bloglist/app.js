@@ -22,6 +22,7 @@ mongoose
 
 app.use(express.json())
 app.use(middleware.requestLogger)
+app.use(middleware.tokenExtractor)
 
 app.use('/api/blogs', blogsRouter)  // handle HTTP requests to /api/blogs
 app.use('/api/users', usersRouter)  // handle HTTP requests to /api/users

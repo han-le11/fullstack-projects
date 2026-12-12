@@ -1,15 +1,6 @@
-const jwt = require('jsonwebtoken')
 const blogsRouter = require('express').Router()
+const userExtractor = require('../utils/middleware').userExtractor
 const Blog = require('../models/blog')
-const User = require('../models/user')
-
-const getTokenFrom = request => {
-  const authorization = request.get('authorization')
-  if (authorization && authorization.startsWith('Bearer ')) {
-    return authorization.replace('Bearer ', '')
-  }
-  return null
-}
 
 blogsRouter.get('/', async(request, response) => { 
   // Populate the user field with username and name
@@ -17,19 +8,10 @@ blogsRouter.get('/', async(request, response) => {
   response.json(blogs)
 })
 
-blogsRouter.post('/', async(request, response) => {
+blogsRouter.post('/', userExtractor, async(request, response) => {
   const { title, author, url, likes } = request.body
+  const user = request.user
 
-  const token = getTokenFrom(request)
-  const decodedToken = jwt.verify(token, process.env.SECRET)
-  if (!decodedToken || !decodedToken.id) {
-    return response.status(401).json({ error: 'token invalid' })
-  }
-
-  const user = await User.findById(decodedToken.id)
-  if (!user) {
-    return response.status(400).json({ error: 'No user found to associate with the blog post' })
-  }
   const blog = new Blog({
     title,
     author,
@@ -43,7 +25,21 @@ blogsRouter.post('/', async(request, response) => {
   response.status(201).json(savedBlog)
 })
 
-blogsRouter.delete('/:id', async(request, response) => {
+// A blog can be deleted only by the user who added it
+blogsRouter.delete('/:id', userExtractor, async(request, response) => {
+  const blog = await Blog.findById(request.params.id)
+  if (!blog) {
+    return response.status(404).json({ error: 'Blog post not found' })
+  }
+
+  if (!blog.user) {
+    return response.status(400).json({ error: 'Blog post does not have an associated user' })
+  }
+
+  if (blog.user.toString() !== request.user._id.toString()) {
+    return response.status(403).json({ error: 'You are not authorized to delete this blog post' })
+  }
+
   await Blog.findByIdAndDelete(request.params.id)
   response.status(204).end()
 })

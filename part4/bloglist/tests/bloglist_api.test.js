@@ -90,6 +90,27 @@ describe('addition of a new blog post', () => {
     }
   })
 
+  test('fails with status code 401 if token is not provided', async () => {
+    const blogAtStart = await Blog.find({})
+
+    const blogWithoutToken = {
+      title: 'Blog Without Token',
+      author: 'Author Without Token',
+      url: 'https://blog-without-token.com',
+      likes: 3
+    }
+
+    const response = await api
+      .post('/api/blogs')
+      .send(blogWithoutToken)
+      .expect(401)
+      .expect('Content-Type', /application\/json/)
+      
+    assert(response.body.error.includes('token missing'))
+    const blogAtEnd = await Blog.find({})
+    assert.strictEqual(blogAtEnd.length, blogAtStart.length, 'Expected the number of blog posts to remain the same when token is not provided')
+  })
+
   test('if property likes is missing from the request, it defaults to 0', async () => {
     const newBlogWithoutLikes = {
       title: 'Blog Without Likes',
@@ -137,6 +158,7 @@ describe('deletion of a blog post', () => {
 
     await api
       .delete(`/api/blogs/${blogToDelete.id}`)
+      .set('Authorization', `Bearer ${token}`)
       .expect(204)
 
     const blogsAtEnd = await api.get('/api/blogs')
