@@ -6,8 +6,8 @@ const supertest = require('supertest')
 const app = require('../app')
 const Blog = require('../models/blog')
 const User = require('../models/user')
-
 const api = supertest(app)
+let token 
 
 const initialBlogs = [
   { title: 'React patterns', author: 'Michael Chan', url: 'https://reactpatterns.com/', likes: 7 },
@@ -25,13 +25,17 @@ beforeEach(async () => {
     passwordHash
   })
   await user.save()
-  await Blog.insertMany(initialBlogs)
+  await Blog.insertMany(initialBlogs.map (blog => ({ ...blog, user: user._id })))
+  const loginResponse = await api.post('/api/login').send({ username: 'testuser', password: 'sekret' })
+  token = loginResponse.body.token
 }) 
+
 
 describe('when there are initially some blog posts saved', () => {
   test('correct amount of blog posts are returned as json', async () => {
     await api
       .get('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .expect(200)
       .expect('Content-Type', /application\/json/)
       .expect((response) => {
@@ -63,6 +67,7 @@ describe('addition of a new blog post', () => {
 
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/)
@@ -93,6 +98,7 @@ describe('addition of a new blog post', () => {
     }
     const response = await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlogWithoutLikes)
 
     assert.strictEqual(response.body.likes, 0, `Expected likes to default to 0, but got ${response.body.likes}`)
@@ -105,6 +111,7 @@ describe('addition of a new blog post', () => {
     }
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlogWithoutTitle)
       .expect(400)
   })
@@ -116,6 +123,7 @@ describe('addition of a new blog post', () => {
     }
     await api
       .post('/api/blogs')
+      .set('Authorization', `Bearer ${token}`)
       .send(newBlogWithoutUrl)
       .expect(400)
   })
@@ -141,6 +149,7 @@ describe('updating a blog post', () => {
   test('succeeds with status code 200 if id is valid', async () => {
     const blogsAtStart = await api.get('/api/blogs')
     const blogToUpdate = blogsAtStart.body[0]
+    // Create a new object with the updated likes value
     const updatedBlogData = { ...blogToUpdate, likes: blogToUpdate.likes + 1 }
 
     await api
