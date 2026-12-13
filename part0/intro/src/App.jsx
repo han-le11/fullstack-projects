@@ -32,7 +32,7 @@ const App = () => {
     setCounter(0)
   }
 
-  return (
+  return(
     <div>
       <Display counter={counter}/>
       <Button 
