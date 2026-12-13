@@ -25,7 +25,8 @@ loginRouter.post('/', async (request, response) => {
 
   // Sign the token with the secret key from environment variables
   const token = jwt.sign(userForToken, process.env.SECRET)
-
+  
+  // Send the token, username, and name back to the client in the response
   response
     .status(200)
     .send({ token, username: user.username, name: user.name })
