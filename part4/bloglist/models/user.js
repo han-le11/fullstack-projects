@@ -12,7 +12,6 @@ const userSchema = new mongoose.Schema({
   passwordHash: { 
     type: String, 
     required: true,
-    minLength: [3, 'Password must be at least 3 characters long']
   },
   blogs: [
     {

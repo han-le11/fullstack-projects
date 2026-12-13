@@ -1,6 +1,7 @@
 const blogsRouter = require('express').Router()
 const userExtractor = require('../utils/middleware').userExtractor
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 blogsRouter.get('/', async(request, response) => { 
   // Populate the user field with username and name
@@ -41,6 +42,8 @@ blogsRouter.delete('/:id', userExtractor, async(request, response) => {
   }
 
   await Blog.findByIdAndDelete(request.params.id)
+  // Remove the deleted blog's id from the creator's blogs array
+  await User.findByIdAndUpdate(request.user._id, { $pull: { blogs: blog._id } })
   response.status(204).end()
 })
 
