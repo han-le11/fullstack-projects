@@ -33,3 +33,8 @@ See the errors and fix automatically:
 npm run lint
 npm run lint -- --fix
 ```
+
+## Run the tests
+```
+npm test
+```
