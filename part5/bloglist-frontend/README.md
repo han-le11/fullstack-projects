@@ -26,3 +26,10 @@ So in `handleCreate` in `App`, this line runs the function inside Togglable, whi
 blogFormRef.current.toggleVisibility()
 ```
 App can only use what Togglable chooses to return there. It still can't touch visible or setVisible directly.
+
+## ESlint
+See the errors and fix automatically:
+```
+npm run lint
+npm run lint -- --fix
+```

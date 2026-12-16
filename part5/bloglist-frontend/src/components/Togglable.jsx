@@ -1,3 +1,5 @@
+// src/components/Togglable.jsx
+
 import { useState, useImperativeHandle } from 'react'
 
 const Togglable = (props) => {

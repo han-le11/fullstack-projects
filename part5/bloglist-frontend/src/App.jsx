@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Blog from './components/Blog'
-import blogService from './services/blogs'
+import BlogForm from './components/BlogForm'
+import blogService from './services/blogService'
 import loginService from './services/login'
 import Notification from './components/Notification'
 import Togglable from './components/Togglable'
@@ -10,9 +11,6 @@ const App = () => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
   const [notification, setNotification] = useState(null)
   const blogFormRef = useRef() // reference to the Togglable component for creating a new blog
 
@@ -47,7 +45,7 @@ const App = () => {
       const user = await loginService.login({ username, password })
       window.localStorage.setItem(
         'loggedBlogappUser', JSON.stringify(user)
-      ) 
+      )
       setUser(user)
       blogService.setToken(user.token)
       setUsername('')
@@ -63,18 +61,53 @@ const App = () => {
     notify('logged out', 'success')
   }
 
-  const handleCreate = async (event) => {
-    event.preventDefault()
+  // function to handle adding a new blog
+  const addBlog = async (Blog) => {
     try {
-      const returnedBlog = await blogService.create({ title, author, url })
+      const returnedBlog = await blogService.create(Blog)
       blogFormRef.current.toggleVisibility() // hide the form after a successful blog is created
-      setBlogs(blogs.concat(returnedBlog))
+      setBlogs(blogs.concat({
+        ...returnedBlog,
+        user: { id: returnedBlog.user, username: user.username, name: user.name },
+      }))
       notify(`a new blog ${returnedBlog.title} created by ${returnedBlog.author}`, 'success')
-      setTitle('')
-      setAuthor('')
-      setUrl('')
+      return true // blog creation was successful
     } catch (exception) {
       notify(exception.response?.data?.error ?? 'creating blog failed', 'error')
+      return false // blog creation failed
+    }
+  }
+
+  // function to handle liking a blog
+  const likeBlog = async (blog) => {
+    try {
+      const returnedBlog = await blogService.update(blog.id, {
+        title: blog.title,
+        author: blog.author,
+        url: blog.url,
+        likes: blog.likes + 1,  // increment the likes count by 1
+        user: blog.user?.id,
+      })
+      // PUT response has user as a plain id, so keep the populated user from local state
+      setBlogs(blogs.map(b =>
+        b.id === blog.id ? { ...returnedBlog, user: blog.user } : b
+      ))
+    } catch (exception) {
+      notify(exception.response?.data?.error ?? 'liking blog failed', 'error')
+    }
+  }
+
+  // function to handle deleting a blog
+  const removeBlog = async (blog) => {
+    if (!window.confirm(`Remove blog ${blog.title} by ${blog.author}?`)) {
+      return
+    }
+    try {
+      await blogService.remove(blog.id)
+      setBlogs(blogs.filter(b => b.id !== blog.id))
+      notify(`blog ${blog.title} removed`, 'success')
+    } catch (exception) {
+      notify(exception.response?.data?.error ?? 'removing blog failed', 'error')
     }
   }
 
@@ -121,33 +154,20 @@ const App = () => {
         <button onClick={handleLogout}>logout</button>
       </p>
       <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-        <h2>create new</h2>
-        <form onSubmit={handleCreate}>
-          <div>
-            <label>
-              title
-              <input value={title} onChange={({ target }) => setTitle(target.value)} />
-            </label>
-          </div>
-          <div>
-            <label>
-              author
-              <input value={author} onChange={({ target }) => setAuthor(target.value)} />
-            </label>
-          </div>
-          <div>
-            <label>
-              url
-              <input value={url} onChange={({ target }) => setUrl(target.value)} />
-            </label>
-          </div>
-          <button type="submit">create</button>
-        </form>
+        <BlogForm createBlog={addBlog} />
       </Togglable>
-      
-      {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
-      )}
+
+      {[...blogs]
+        .sort((a, b) => b.likes - a.likes)
+        .map(blog =>
+          <Blog
+            key={blog.id}
+            blog={blog}
+            likeBlog={likeBlog}
+            removeBlog={removeBlog}
+            canRemove={blog.user?.username === user?.username} // only the blog's creator can remove it
+          />
+        )}
     </div>
   )
 }

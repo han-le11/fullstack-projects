@@ -23,4 +23,19 @@ const create = async newBlog => {
   return response.data
 }
 
-export default { getAll, create, setToken }
+// update an existing blog by sending a PUT request to the backend API with the updated blog data
+const update = async (id, updatedBlog) => {
+  const response = await axios.put(`${baseUrl}/${id}`, updatedBlog)
+  return response.data
+}
+
+// delete a blog; the backend only allows this for the blog's creator
+const remove = async (id) => {
+  const config = {
+    headers: { Authorization: token },
+  }
+  const response = await axios.delete(`${baseUrl}/${id}`, config)
+  return response.data
+}
+
+export default { getAll, create, setToken, update, remove }
