@@ -1,5 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith, createBlog } = require('./helper')
+const { loginWith, createBlog, likeBlog } = require('./helper')
 
 describe('Blog app', () => {
 
@@ -53,6 +53,21 @@ describe('Blog app', () => {
       await expect(page.getByText('E2E testing with Playwright Test Author')).toBeVisible()
     })
 
+    test('blogs are ordered by likes, most liked first', async ({ page }) => {
+      await createBlog(page, 'First blog', 'Author A', 'http://a.com')
+      await createBlog(page, 'Second blog', 'Author B', 'http://b.com')
+      await createBlog(page, 'Third blog', 'Author C', 'http://c.com')
+
+      await likeBlog(page, 'Third blog', 2)
+      await likeBlog(page, 'Second blog', 1)
+
+      await expect(page.locator('.blog')).toHaveText([
+        /Third blog/,
+        /Second blog/,
+        /First blog/,
+      ])
+    })
+
     describe('a blog exists', () => {
         beforeEach(async ({ page }) => {
             await createBlog(page, 'Likeable blog', 'Test Author', 'http://example.com')
@@ -70,7 +85,7 @@ describe('Blog app', () => {
 
         test('the blog can be deleted by the user who created it', async ({page }) => {
             const blog = page.getByText('Likeable blog Test Author')
-            await blog.getByRole('button', { name: 'show' }).click() // click show
+            await blog.getByRole('button', { name: 'show' }).click() // click `show` button
 
           // accept the window.confirm dialog when it appears
           page.once('dialog', async (dialog) => {   // listener
@@ -82,6 +97,28 @@ describe('Blog app', () => {
 
           await expect(page.getByText('blog Likeable blog removed')).toBeVisible()
           await expect(page.getByText('Likeable blog Test Author')).not.toBeVisible()
+        })
+
+        test('only the creator of the blog sees the remove button', async ({ page, request }) => {
+          // the creator sees the remove button
+          const blog = page.getByText('Likeable blog Test Author')
+          await blog.getByRole('button', { name: 'show' }).click()  // 
+          await expect(blog.getByRole('button', { name: 'remove' })).toBeVisible()
+
+          // create a second user
+          await request.post('http://localhost:3003/api/users', {
+            data: { name: 'Other User', username: 'other', password: 'secret' }
+          })
+
+          // switch users
+          await page.getByRole('button', { name: 'logout' }).click()
+          await loginWith(page, 'other', 'secret')
+          await expect(page.getByText('Other User logged in')).toBeVisible()
+
+          // the other user does not see the remove button, only the like button
+          await blog.getByRole('button', { name: 'show' }).click()
+          await expect(blog.getByRole('button', { name: 'like' })).toBeVisible()
+          await expect(blog.getByRole('button', { name: 'remove' })).not.toBeVisible()
         })
     })
     
