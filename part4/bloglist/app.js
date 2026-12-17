@@ -27,6 +27,12 @@ app.use(middleware.tokenExtractor)
 app.use('/api/blogs', blogsRouter)  // handle HTTP requests to /api/blogs
 app.use('/api/users', usersRouter)  // handle HTTP requests to /api/users
 app.use('/api/login', loginRouter)  // handle HTTP requests to /api/login
+
+if (process.env.NODE_ENV === 'test') {
+  const testingRouter = require('./controllers/testing')
+  app.use('/api/testing', testingRouter)
+}
+
 app.use(middleware.unknownEndpoint)
 app.use(middleware.errorHandler)
 
